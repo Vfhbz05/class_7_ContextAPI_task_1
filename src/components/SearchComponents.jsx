@@ -1,10 +1,37 @@
-import { useContext } from "react";
+import { useContext, useState, useMemo } from "react";
 import { UiContext, ActionsContext } from "../context";
 import styles from "../App.module.css";
 
+function debounce(func, wait) {
+	let timeout;
+	return function(...args) {
+		clearTimeout(timeout);
+		timeout = setTimeout(() => func(...args), wait);
+	};
+}
+
 export const SearchComponents = () => {
-  const { search } = useContext(UiContext);
-  const {handleSearch, clearSearch} = useContext(ActionsContext)
+  const [localSearch, setLocalSearch] = useState('');
+
+  const { setDebouncedSearch } = useContext(ActionsContext);
+
+  const debounceSetSearch = useMemo(
+		() => debounce((request)=>{
+			setDebouncedSearch(request);
+		}, 300), 
+		[setDebouncedSearch]
+	);
+	
+	const handleSearch = (event) => {
+		const value = event.target.value;
+		setLocalSearch(value); 
+		debounceSetSearch(value);
+	};
+	
+	const clearSearch = () => {
+		setLocalSearch('');
+		setDebouncedSearch('');
+	};
 
   return (
     <div className={styles.searchBlock}>
@@ -12,11 +39,11 @@ export const SearchComponents = () => {
       <input
         className={styles.searchInput}
         type="text"
-        value={search}
+        value={localSearch}
         onChange={handleSearch}
         placeholder="Введите текст для поиска..."
       />
-      {search && (
+      {localSearch && (
         <button className={styles.clearSearchBtn} onClick={clearSearch}>
           Очистить поиск
         </button>

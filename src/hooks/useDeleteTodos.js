@@ -18,13 +18,11 @@ export const useDeleteTodos = (setTodo) =>{
 			if(!rawResponse.ok) throw new Error('Ошибка сервера');
 			return rawResponse.json()
 		})
-		.then((response) => {
-			console.log(`Задача с ID ${id} успешно удалена, ответ сервера:`, response);
+		.then(() => {
 			setTodo((prevTodos) => prevTodos.filter((item) => item.id !== id));
 		})
-		.catch((err) => {
+		.catch(() => {
 			setErrorDelete('Ошибка при удалении задачи');
-			console.error(err);
 		})
 		.finally(() => setIsDeleting(false));
 	};

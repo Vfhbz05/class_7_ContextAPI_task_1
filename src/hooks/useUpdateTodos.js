@@ -26,14 +26,12 @@ export const useUpdateTodos = (setTodo) =>{
 			return rawResponse.json()
 		})
 		.then((updatedTodo) => {
-			console.log('Задача обновилась, ответ сервера:', updatedTodo);
 			setTodo((prevTodos) =>
 				prevTodos.map((item) => (item.id === id ? updatedTodo : item))
 			);
 		})
-		.catch((err) => {
+		.catch(() => {
 			setError('Ошибка при обновлении задачи');
-			console.error(err);
 		})
 		.finally(() => setIsUpdating(false));
 		};
