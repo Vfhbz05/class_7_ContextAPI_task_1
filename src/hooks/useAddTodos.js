@@ -8,6 +8,7 @@ export const useAddTodos = (setTodo) => {
 
 	const onInput = (event) => {
 		setAddValue(event.target.value);
+		setErrorAdd(null);
 	}
 
 	const getAddObject = () => {
@@ -30,7 +31,8 @@ export const useAddTodos = (setTodo) => {
 				return;
 			}
 			setIsLoading(true);
-	
+			setErrorAdd(null);
+
 			fetch('http://localhost:3005/todos', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json; charset=utf-8'},
@@ -44,9 +46,17 @@ export const useAddTodos = (setTodo) => {
 				setTodo(prevTodos => [...prevTodos, response]);
 				setAddValue('');
 			})
-			.finally(()=>setIsLoading(false));
+			.catch((err)=>{
+				setErrorAdd('Ошибка при добавлении задачи');
+				console.error(err);
+			})
+			.finally(() => setIsLoading(false));
 		}
 		return {
-			requestAddTodo, isLoading, onInput, addValue, errorAdd
+			requestAddTodo, 
+			isLoading,
+			onInput, 
+			addValue, 
+			errorAdd
 		}
 }
