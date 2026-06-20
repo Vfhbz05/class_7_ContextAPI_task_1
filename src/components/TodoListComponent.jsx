@@ -1,10 +1,11 @@
 import { useContext } from "react";
-import { UiContext, ActionsContext } from "../context";
+import { UiContext, ActionsContext, TodosContext } from "../context";
 import styles from "../App.module.css";
 
 export const TodoListComponent = () => {
-  const { sortAlphvit, displayTodos } = useContext(UiContext);
-  const { toggleSort, handleDeleteClick, handleUpdateClick } = useContext(ActionsContext);
+	const displayTodos = useContext(TodosContext);
+	const { sortAlphvit, isTodoLoading, todosError, errorUpdate, errorDelete } = useContext(UiContext);
+	const { toggleSort, handleDeleteClick, handleUpdateClick } = useContext(ActionsContext);
 
   return (
     <div className={styles.todoList}>
@@ -20,7 +21,17 @@ export const TodoListComponent = () => {
       <div className={styles.sortInfo}>
         {sortAlphvit ? "Сортировка по алфавиту" : "Без сортировки"}
       </div>
-      {displayTodos.map(({ id, title }, index) => (
+	  {isTodoLoading && (
+		<div className={styles.sortInfo}>⏳ Загрузка списка задач с сервера...</div>
+	  )}
+	  {todosError && (
+		<div className={styles.errorBlock}>{todosError}</div>
+	  )}
+	  {errorUpdate && <div className={styles.errorBlock}>{errorUpdate}</div>}
+      {errorDelete && <div className={styles.errorBlock}>{errorDelete}</div>}
+
+      {!isTodoLoading && !todosError && ( 
+		(displayTodos.map(({ id, title }, index) => (
         <div key={id} className={styles.todo}>
 		
 				<span className={styles.number}>{index + 1}</span> 
@@ -43,7 +54,8 @@ export const TodoListComponent = () => {
 				</button>
 			</div>
         </div>
-      ))}
+      ))
+	  ))}
     </div>
   );
 };

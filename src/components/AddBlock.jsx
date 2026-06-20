@@ -1,10 +1,20 @@
 import styles from "../App.module.css";
 import { ActionsContext, UiContext } from "../context";
-import { useContext } from "react";
+import { useState, useContext } from "react";
 
 export const AddBlock = () => {
-	const { addValue, isLoading, errorAdd } = useContext(UiContext);
-	const { handleAddInput, requestAddTodo } = useContext(ActionsContext);
+
+	const [localAddValue, setLocalAddValue] = useState('');
+
+	const { isLoading, errorAdd } = useContext(UiContext);
+	const { requestAddTodo } = useContext(ActionsContext);
+
+	const handleAddClick  = () => {
+		if(!localAddValue.trim()) return;
+
+		requestAddTodo(localAddValue);
+		setLocalAddValue('');
+	}
 	
   return (
     <div className={styles.addBlock}>
@@ -12,14 +22,14 @@ export const AddBlock = () => {
       <input
         className={styles.input2}
         type="text"
-        value={addValue}
-        onChange={handleAddInput}
+        value={localAddValue}
+        onChange={(e)=>setLocalAddValue(e.target.value)}
         placeholder="Пример: Сделать уборку на кухне"
       />
       <button
         className={styles.addBtn}
         disabled={isLoading}
-        onClick={requestAddTodo}
+        onClick={handleAddClick}
       >
         Добавить задачу
       </button>
