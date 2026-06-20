@@ -1,62 +1,26 @@
 import { useState } from 'react';
 
 export const useDeleteTodos = (setTodo) =>{
-	const [deleteValue, setDeleteValue] = useState('');
 	const [isDeleting, setIsDeleting] = useState('');
 	const [errorDelete, setErrorDelete] = useState('');
 		
-	const onDeleteInput = (event) =>{
-		setDeleteValue(event.target.value);
-		setErrorDelete('');
-	};
+	const requestDeleteTodo = (id) => {
 
-	const getDeleteId = (todoList) =>{
+		if(!id) return;
 
-		const numberTask = Number(deleteValue.trim());
-					
-		if(isNaN(numberTask) || numberTask < 1){
-			console.log('Неверный формат');
-			setErrorDelete('Введите  номер задачи для удаления');
-			return null;
-		}
-			
-		if(!todoList || numberTask > todoList.length){
-			console.log(`Задачи с номером ${numberTask} не существует`);
-			setErrorDelete(`Задачи с номером ${numberTask} не существует. Максимальный номер: ${todoList.length}`);
-			return null;
-		}
-			
-		const taskDeleteId = todoList[numberTask-1]?.id;
-	
-		if(!taskDeleteId){
-			console.log('Не удалось найти ID задачи');
-			setErrorDelete('Не удалось найти ID задачи');
-			return null;
-		}
-	
-		return {
-			id: taskDeleteId,
-		};
-	};
-
-	const requestDeleteTodo = (currentList) => {
-		const todoListForValidation = currentList || [];
-		const deleteData = getDeleteId(todoListForValidation);
-		
-		if (!deleteData) {
-    		return;
-		}
-
-    	setIsDeleting(true);
-		fetch(`http://localhost:3005/todos/${deleteData.id}`, {
+		setIsDeleting(true);
+		setErrorDelete(null);
+    	
+		fetch(`http://localhost:3005/todos/${id}`, {
 			method: 'DELETE'
 		})
-		.then((rawResponse) => rawResponse.json())
+		.then((rawResponse) => {
+			if(!rawResponse.ok) throw new Error('Ошибка сервера');
+			return rawResponse.json()
+		})
 		.then((response) => {
-			console.log(`Задача №${deleteValue} успешно удалена, ответ сервера:`, response);
-			setTodo(prevTodos => prevTodos.filter(item => item.id !== deleteData.id));
-			setDeleteValue('');
-			setErrorDelete('');
+			console.log(`Задача с ID ${id} успешно удалена, ответ сервера:`, response);
+			setTodo((prevTodos) => prevTodos.filter((item) => item.id !== id));
 		})
 		.catch((err) => {
 			setErrorDelete('Ошибка при удалении задачи');
@@ -67,9 +31,7 @@ export const useDeleteTodos = (setTodo) =>{
 
 	return{
 		requestDeleteTodo, 
-		onDeleteInput, 
 		isDeleting, 
-		errorDelete, 
-		deleteValue
+		errorDelete
 	};
 };

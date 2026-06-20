@@ -4,7 +4,7 @@ import styles from "../App.module.css";
 
 export const TodoListComponent = () => {
   const { sortAlphvit, displayTodos } = useContext(UiContext);
-  const { toggleSort } = useContext(ActionsContext);
+  const { toggleSort, handleDeleteClick, handleUpdateClick } = useContext(ActionsContext);
 
   return (
     <div className={styles.todoList}>
@@ -22,7 +22,26 @@ export const TodoListComponent = () => {
       </div>
       {displayTodos.map(({ id, title }, index) => (
         <div key={id} className={styles.todo}>
-          <span className={styles.number}>{index + 1}.</span> {title}
+		
+				<span className={styles.number}>{index + 1}</span> 
+				<span>{title}</span>
+			
+
+			<div className = {styles.todoActions}>
+				<button 
+					className = {styles.editBtnInline} 
+					title = 'Редактировать'
+					onClick = {()=> handleUpdateClick(id, title)}
+				>✏️</button>
+
+				<button
+					className={styles.deleteBtnInline}
+					title ='Удалить'
+					onClick = {() => handleDeleteClick(id)}
+				>
+					❌
+				</button>
+			</div>
         </div>
       ))}
     </div>

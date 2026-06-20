@@ -4,7 +4,7 @@ import { useContext } from "react";
 
 export const AddBlock = () => {
 	const { addValue, isLoading, errorAdd } = useContext(UiContext);
-	const { onInput, requestAddTodo } = useContext(ActionsContext);
+	const { handleAddInput, requestAddTodo } = useContext(ActionsContext);
 	
   return (
     <div className={styles.addBlock}>
@@ -13,7 +13,7 @@ export const AddBlock = () => {
         className={styles.input2}
         type="text"
         value={addValue}
-        onChange={onInput}
+        onChange={handleAddInput}
         placeholder="Пример: Сделать уборку на кухне"
       />
       <button
